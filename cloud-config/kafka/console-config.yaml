@@ -1,0 +1,48 @@
+# Redpanda Console Configuration for AI-Native Todo Application
+
+# Redpanda cluster connection settings
+redpanda:
+  brokers: ["redpanda:29092"]
+  admin_api:
+    enabled: true
+    urls: ["http://redpanda:9644"]
+
+# Schema registry configuration
+schema_registry:
+  enabled: true
+  urls: ["http://redpanda:8081"]
+
+# Authentication settings (disabled for development)
+# In production, enable and configure appropriately
+auth:
+  openid_connect:
+    enabled: false
+
+# General settings
+server:
+  listen_port: 8080
+  listen_address: "0.0.0.0"
+  response_compression_enabled: true
+  response_compression_min_bytes: 1024
+
+# Logging settings
+logging:
+  level: "info"
+  format: "console"
+  enable_color: true
+
+# UI settings
+ui:
+  enabled: true
+  title: "AI-Native Todo App - Redpanda Console"
+
+# Topic settings
+topic:
+  initial_topic_names: ["task-events", "user-events", "reminder-events", "audit-log"]
+  default_partitions: 3
+  default_replication: 1
+
+# Message settings
+message:
+  default_deserialization_type: "json"
+  default_timestamp_type: "kafka"

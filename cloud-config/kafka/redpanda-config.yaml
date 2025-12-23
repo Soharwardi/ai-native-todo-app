@@ -1,0 +1,78 @@
+# Redpanda Configuration for AI-Native Todo Application
+# This configuration is optimized for the event-driven architecture
+
+config_file: /etc/redpanda/redpanda.yaml
+node_id: 0
+seed_servers: []
+rpc_server:
+  address: 0.0.0.0
+  port: 33145
+kafka_api:
+  - address: 0.0.0.0
+    port: 9092
+admin:
+  address: 0.0.0.0
+  port: 9644
+smp: 1
+memory_allocation_mb: 512
+append_chunk_size: 16384
+aggregate_metrics: false
+auto_create_topics_enabled: true
+default_topic_partitions: 3
+default_topic_replication: 1
+enable_idempotence: true
+enable_transactions: true
+enable_pid_file: false
+id_allocator_log_capacity: 100
+id_allocator_batch_size: 10
+enable_admin_api: true
+enable_schema_registry: true
+enable_rack_awareness: false
+kafka_qdc_enable: false
+kafka_qdc_window_size_ms: 1000
+log_level: info
+logger_log_level: info
+metadata_dissemination_interval_ms: 5000
+metadata_dissemination_retry_delay_ms: 500
+raft_heartbeat_interval_ms: 150
+raft_replica_max_bytes_in_flight: 1048576
+recovery_throttle_rate: null
+target_quota_byte_rate: null
+retention_bytes: null
+retention_ms: 604800000  # 7 days
+log_segment_size: 536870912  # 512MB
+log_segment_size_min: null
+log_segment_size_max: null
+log_segment_ms: null
+log_segment_ms_min: null
+log_segment_ms_max: null
+compacted_log_segment_size: 268435456  # 256MB
+compaction_ctrl_min_shares: 100
+compaction_ctrl_max_shares: 1000
+compaction_ctrl_p_coeff: -0.9
+compaction_ctrl_i_coeff: 0.1
+compaction_ctrl_d_coeff: 0.0
+compaction_ctrl_update_interval_ms: 50
+group_topic_partitions: 16
+group_topic_replication: 1
+default_topic_replication: 1
+transaction_coordinator_replication: 1
+id_allocator_replication: 1
+transaction_coordinator_log_segment_size: 1073741824  # 1GB
+transaction_coordinator_delete_retention_ms: 3600000  # 1 hour
+transaction_coordinator_retention_ms: 604800000  # 7 days
+enable_leader_balancer: true
+leader_balancer_idle_timeout_ms: 300000
+leader_balancer_mute_timeout_ms: 1800000
+leader_balancer_node_mute_timeout_ms: 300000
+internal_topic_replication_factor: 1
+join_retry_timeout_ms: 5000
+raft_replica_max_pending_flush_bytes: 262144
+raft_election_timeout_ms: 1500
+raft_recovery_timeout_ms: 30000
+raft_smp_max_non_local_requests: 120
+kafka_max_connections_per_ip: 32768
+kafka_connections_max_idle_ms: 300000
+kafka_tcp_keepalive_idle: 1200
+kafka_tcp_keepalive_interval: 60
+kafka_tcp_keepalive_probes: 3

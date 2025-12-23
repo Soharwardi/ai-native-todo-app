@@ -1,0 +1,229 @@
+# Kafka Configuration for AI-Native Todo Application Services
+# This configuration is to be used by the backend services to connect to Kafka
+
+version: '3.8'
+
+services:
+  # Kafka/Redpanda broker
+  kafka:
+    image: docker.redpanda.com/redpandadata/redpanda:v23.2.12
+    command:
+      - redpanda
+      - start
+      - --smp
+      - '1'
+      - --reserve-memory
+      - 0M
+      - --overprovisioned
+      - --node-id
+      - '0'
+      - --kafka-addr
+      - PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - PLAINTEXT://kafka:29092,OUTSIDE://localhost:9092
+    ports:
+      - "9092:9092"
+      - "9644:9644"
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+
+  # Schema Registry
+  schema-registry:
+    image: docker.redpanda.com/redpandadata/schema-registry:v23.2.12
+    ports:
+      - "8081:8081"
+    environment:
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: 'PLAINTEXT://kafka:29092'
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+    depends_on:
+      - kafka
+
+  # Kafka UI for monitoring
+  kafka-ui:
+    image: docker.redpanda.com/redpandadata/console:v2.3.0
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_BROKERS: "kafka:29092"
+      SCHEMAREGISTRY_URL: "http://schema-registry:8081"
+    depends_on:
+      - kafka
+      - schema-registry
+
+volumes:
+  redpanda_data:
+
+---
+# Application-specific Kafka configuration
+# This should be used by the backend services
+
+kafka:
+  bootstrap-servers: "localhost:9092"
+  # For production deployment, this would be: "kafka:29092" or the Redpanda Cloud URL
+  
+  # Producer configuration
+  producer:
+    key-serializer: "org.apache.kafka.common.serialization.StringSerializer"
+    value-serializer: "org.apache.kafka.common.serialization.StringSerializer"
+    # For production, consider using Avro or JSON Schema serializers
+    # value-serializer: "io.confluent.kafka.serializers.KafkaAvroSerializer"
+    
+    # Batch and compression settings
+    batch-size: 16384
+    linger-ms: 5
+    compression-type: "snappy"
+    retries: 2147483647  # int32 max value
+    acks: "all"
+    
+    # Buffer settings
+    buffer-memory: 33554432  # 32MB
+    
+  # Consumer configuration
+  consumer:
+    group-id: "todo-app-group"
+    key-deserializer: "org.apache.kafka.common.serialization.StringDeserializer"
+    value-deserializer: "org.apache.kafka.common.serialization.StringDeserializer"
+    # For production, consider using Avro or JSON Schema deserializers
+    # value-deserializer: "io.confluent.kafka.serializers.KafkaAvroDeserializer"
+    
+    # Offset and auto-commit settings
+    auto-offset-reset: "earliest"
+    enable-auto-commit: true
+    auto-commit-interval-ms: 1000
+    
+    # Fetch settings
+    fetch-min-bytes: 1
+    fetch-max-wait-ms: 500
+    max-poll-records: 500
+
+---
+# Event schemas for the AI-Native Todo Application
+
+# Task Event Schema
+task-event-schema:
+  type: "object"
+  properties:
+    eventId:
+      type: "string"
+      description: "Unique identifier for the event"
+    eventType:
+      type: "string"
+      enum: ["TASK_CREATED", "TASK_UPDATED", "TASK_COMPLETED", "TASK_DELETED", "TASK_ASSIGNED"]
+      description: "Type of the task event"
+    timestamp:
+      type: "string"
+      format: "date-time"
+      description: "When the event occurred"
+    userId:
+      type: "integer"
+      description: "ID of the user associated with the event"
+    taskId:
+      type: "integer"
+      description: "ID of the task involved in the event"
+    taskData:
+      type: "object"
+      properties:
+        description:
+          type: "string"
+          description: "Task description"
+        completed:
+          type: "boolean"
+          description: "Whether the task is completed"
+        createdAt:
+          type: "string"
+          format: "date-time"
+          description: "When the task was created"
+        updatedAt:
+          type: "string"
+          format: "date-time"
+          description: "When the task was last updated"
+      required:
+        - "description"
+        - "completed"
+
+# User Event Schema
+user-event-schema:
+  type: "object"
+  properties:
+    eventId:
+      type: "string"
+      description: "Unique identifier for the event"
+    eventType:
+      type: "string"
+      enum: ["USER_CREATED", "USER_UPDATED", "USER_DELETED", "USER_LOGIN", "USER_LOGOUT"]
+      description: "Type of the user event"
+    timestamp:
+      type: "string"
+      format: "date-time"
+      description: "When the event occurred"
+    userId:
+      type: "integer"
+      description: "ID of the user involved in the event"
+    userData:
+      type: "object"
+      properties:
+        email:
+          type: "string"
+          format: "email"
+          description: "User's email address"
+        name:
+          type: "string"
+          description: "User's name"
+        createdAt:
+          type: "string"
+          format: "date-time"
+          description: "When the user was created"
+
+# Reminder Event Schema
+reminder-event-schema:
+  type: "object"
+  properties:
+    eventId:
+      type: "string"
+      description: "Unique identifier for the event"
+    eventType:
+      type: "string"
+      enum: ["REMINDER_CREATED", "REMINDER_SENT", "REMINDER_CANCELLED"]
+      description: "Type of the reminder event"
+    timestamp:
+      type: "string"
+      format: "date-time"
+      description: "When the event occurred"
+    userId:
+      type: "integer"
+      description: "ID of the user associated with the reminder"
+    taskId:
+      type: "integer"
+      description: "ID of the task with the reminder"
+    reminderTime:
+      type: "string"
+      format: "date-time"
+      description: "When the reminder should be sent"
+
+# Audit Log Schema
+audit-log-schema:
+  type: "object"
+  properties:
+    eventId:
+      type: "string"
+      description: "Unique identifier for the event"
+    eventType:
+      type: "string"
+      description: "Type of the audit event (e.g., API call, database operation)"
+    timestamp:
+      type: "string"
+      format: "date-time"
+      description: "When the event occurred"
+    userId:
+      type: "integer"
+      description: "ID of the user who triggered the event (if applicable)"
+    action:
+      type: "string"
+      description: "Description of the action taken"
+    resource:
+      type: "string"
+      description: "Resource that was affected"
+    metadata:
+      type: "object"
+      description: "Additional metadata about the event"

@@ -1,0 +1,35 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: reminder-binding
+spec:
+  type: bindings.cron
+  version: v1
+  metadata:
+  - name: schedule
+    value: "*/30 * * * * *"  # Every 30 seconds for testing, would be more appropriate schedule in production
+---
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: postgresql-binding
+spec:
+  type: bindings.postgres
+  version: v1
+  metadata:
+  - name: url
+    value: "postgresql://postgres:password@localhost:5432/todo_app?sslmode=disable"
+    # For production: "postgresql://username:password@your-postgres-host:5432/dbname?sslmode=require"
+---
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: http-output-binding
+spec:
+  type: bindings.http
+  version: v1
+  metadata:
+  - name: url
+    value: "http://localhost:8000/api/notifications"
+  - name: method
+    value: "POST"

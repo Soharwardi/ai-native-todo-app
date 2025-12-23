@@ -1,0 +1,58 @@
+# Spec-Kit Configuration
+version: 1.0
+
+# Project settings
+project:
+  name: "AI-Native Todo Application"
+  description: "Spec-Driven, AI-Native Todo Application evolving from console to cloud-native"
+  version: "1.0.0"
+
+# Directories configuration
+directories:
+  specs: "./specs"
+  output:
+    frontend: "./frontend"
+    backend: "./backend"
+    root: "."
+
+# Spec processing rules
+spec_processing:
+  default_language: "python"
+  template_engine: "jinja2"
+  validation:
+    required_sections: ["Purpose", "User Stories", "Acceptance Criteria"]
+    strict_mode: true
+
+# Phase configuration
+phases:
+  - name: "Phase I - Console App"
+    specs_path: "./specs/features/task-crud.md"
+    output_dir: "."
+    language: "python"
+  - name: "Phase II - Full Stack"
+    specs_path: "./specs/"
+    output_dir: "."
+    language: "python,typescript"
+  - name: "Phase III - AI Chatbot"
+    specs_path: "./specs/"
+    output_dir: "."
+    language: "python,typescript"
+  - name: "Phase IV - Kubernetes"
+    specs_path: "./specs/"
+    output_dir: "."
+    language: "docker,yaml"
+  - name: "Phase V - Cloud Production"
+    specs_path: "./specs/"
+    output_dir: "."
+    language: "python,docker,yaml"
+
+# File generation rules
+generation:
+  overwrite_policy: "backup"
+  backup_location: "./.spec-kit/backups"
+  file_permissions:
+    python: "644"
+    javascript: "644"
+    typescript: "644"
+    yaml: "644"
+    dockerfile: "644"

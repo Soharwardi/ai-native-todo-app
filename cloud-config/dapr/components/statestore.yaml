@@ -1,0 +1,21 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: todo-statestore
+spec:
+  type: state.redis
+  version: v1
+  metadata:
+  - name: redisHost
+    value: localhost:6379
+  - name: redisPassword
+    value: ""
+  - name: actorStateStore
+    value: "true"
+  # For production, you would use a managed Redis service
+  # - name: redisHost
+  #   value: "your-redis-host:6379"
+  # - name: redisPassword
+  #   value: "your-redis-password"
+  # - name: enableTLS
+  #   value: "true"

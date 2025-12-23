@@ -1,0 +1,44 @@
+Thank you for installing {{ .Chart.Name }}.
+
+Your release is named {{ .Release.Name }}.
+
+To learn more about the release, try:
+
+  $ helm status {{ .Release.Name }}
+  $ helm get all {{ .Release.Name }}
+
+The AI-Native Todo Application has been deployed with:
+
+Frontend:
+  - Service: {{ include "todo-app.fullname" . }}-frontend
+  - Port: {{ .Values.frontend.service.port }}
+  {{- if .Values.frontend.ingress.enabled }}
+  - Ingress: {{ range .Values.frontend.ingress.hosts }}{{ .host }}{{ end }}
+  {{- end }}
+
+Backend:
+  - Service: {{ include "todo-app.fullname" . }}-backend
+  - Port: {{ .Values.backend.service.port }}
+
+Database:
+  - Enabled: {{ .Values.database.enabled }}
+  - Service: {{ include "todo-app.fullname" . }}-postgresql
+  - Port: 5432
+
+To access the application:
+
+1. Get the frontend service URL:
+   {{- if .Values.frontend.ingress.enabled }}
+   - Ingress URL: http://{{ range .Values.frontend.ingress.hosts }}{{ .host }}{{ end }}
+   {{- else }}
+   - Get the frontend external IP:
+     export FRONTEND_SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "todo-app.fullname" . }}-frontend -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+     echo http://$FRONTEND_SERVICE_IP:{{ .Values.frontend.service.port }}
+   {{- end }}
+
+2. The backend API is available at:
+   http://{{ include "todo-app.fullname" . }}-backend:{{ .Values.backend.service.port }}
+
+For troubleshooting, check the logs of the pods:
+  kubectl logs deployment/{{ include "todo-app.fullname" . }}-frontend
+  kubectl logs deployment/{{ include "todo-app.fullname" . }}-backend

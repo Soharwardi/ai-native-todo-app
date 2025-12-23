@@ -1,0 +1,8 @@
+# Requirements for Phase I - Python Console Todo App
+# This phase uses only Python standard library, so no external dependencies are required
+
+# For future phases:
+# fastapi>=0.104.1
+# sqlmodel>=0.0.16
+# python-multipart>=0.0.6
+# better-exceptions>=0.3.2
